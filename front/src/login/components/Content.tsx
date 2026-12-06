@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import { BRAND } from '../../shared-theme/brand';
 
 // Funcao responsavel por exibir a area visual da tela de login com a marca da aplicacao.
 export default function Content() {
@@ -19,7 +20,7 @@ export default function Content() {
       <Box
         component="img"
         src="/logo.webp"
-        alt="Nicatto Beard Logo"
+        alt={`${BRAND.name} — logo`}
         sx={{
           width: { xs: 190, sm: 280, md: 360, lg: 520 },
           height: 'auto',

@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: dockerfile
-    container_name: meu-frontend
+    container_name: beard-razor-frontend
     restart: always
     ports:
       - "8080:80"

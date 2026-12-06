@@ -71,7 +71,7 @@ export default function BarbeirosCrud() {
     email: '',
     telefone: '',
     admin: false,
-    cor: '#01325f',
+    cor: '#173d35',
     especialidadesIds: [],
   });
 
@@ -174,7 +174,7 @@ export default function BarbeirosCrud() {
       setFormData({
         ...barbeiro,
         admin: Boolean(barbeiro.admin),
-        cor: barbeiro.cor || '#01325f',
+        cor: barbeiro.cor || '#173d35',
         especialidadesIds: Array.isArray(barbeiro.especialidadesIds)
           ? barbeiro.especialidadesIds
           : [],
@@ -187,7 +187,7 @@ export default function BarbeirosCrud() {
         email: '',
         telefone: '',
         admin: false,
-        cor: '#01325f',
+        cor: '#173d35',
         especialidadesIds: [],
       });
     }
@@ -203,7 +203,7 @@ export default function BarbeirosCrud() {
       email: '',
       telefone: '',
       admin: false,
-      cor: '#01325f',
+      cor: '#173d35',
       especialidadesIds: [],
     });
   };
@@ -298,7 +298,7 @@ export default function BarbeirosCrud() {
       nascimento: birthDateForSave || null,
       contratacao: formData.contratacao || null,
       admin: Boolean(formData.admin),
-      cor: formData.cor || '#01325f',
+      cor: formData.cor || '#173d35',
     };
 
     if (!selectedBarbeiro) {
@@ -455,7 +455,7 @@ export default function BarbeirosCrud() {
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
-            <TableRow sx={{ bgcolor: '#e96c4f', '& .MuiTableCell-head': { color: '#ffffff' } }}>
+            <TableRow sx={{ bgcolor: '#c8963e', '& .MuiTableCell-head': { color: '#ffffff' } }}>
               <TableCell>Nome</TableCell>
               {!isMobile && <TableCell align="right">Ações</TableCell>}
             </TableRow>
@@ -620,16 +620,16 @@ export default function BarbeirosCrud() {
             <TextField
               label="Cor"
               type="color"
-              value={formData.cor || '#01325f'}
+              value={formData.cor || '#173d35'}
               onChange={(e) => setFormData({ ...formData, cor: e.target.value })}
               sx={{ width: 120 }}
               InputLabelProps={{ shrink: true }}
             />
             <TextField
               label="Código da cor"
-              value={formData.cor || '#01325f'}
+              value={formData.cor || '#173d35'}
               onChange={(e) => setFormData({ ...formData, cor: e.target.value })}
-              placeholder="#01325f"
+              placeholder="#173d35"
               fullWidth
             />
           </Box>

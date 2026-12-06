@@ -26,6 +26,7 @@ import {
 import { useTheme } from "@mui/material/styles";
 import { useAuth } from "../auth/AuthContext";
 import { useApi } from "../hooks/useApi";
+import { BRAND } from "../shared-theme/brand";
 
 type ReservaItem = {
   id_reserva: number;
@@ -135,7 +136,7 @@ function getSlotLabel(slotIdx: number): string {
 
 // Funcao responsavel por escolher cor de texto com contraste adequado para a cor de fundo de cada barbeiro.
 function getTextColorByHex(hex?: string) {
-  const safeHex = /^#[0-9A-Fa-f]{6}$/.test(hex || "") ? (hex as string) : "#01325f";
+  const safeHex = /^#[0-9A-Fa-f]{6}$/.test(hex || "") ? (hex as string) : "#173d35";
   const r = parseInt(safeHex.slice(1, 3), 16);
   const g = parseInt(safeHex.slice(3, 5), 16);
   const b = parseInt(safeHex.slice(5, 7), 16);
@@ -345,7 +346,7 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
     const map: Record<number, string> = {};
     for (const barber of barbeiros) {
       if (barber?.id_barbeiro) {
-        map[Number(barber.id_barbeiro)] = barber.cor || "#01325f";
+        map[Number(barber.id_barbeiro)] = barber.cor || "#173d35";
       }
     }
     return map;
@@ -822,11 +823,11 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
           p: { xs: 2, md: 3 },
           position: "relative",
           overflow: "hidden",
-          borderColor: "rgba(233, 108, 79, 0.38)",
+          borderColor: "rgba(200, 150, 62, 0.38)",
           background:
             theme.palette.mode === "dark"
-              ? "radial-gradient(120% 140% at 0% 0%, rgba(233,108,79,0.20) 0%, rgba(1,50,95,0.45) 42%, rgba(0,0,0,0.95) 100%)"
-              : "radial-gradient(120% 140% at 0% 0%, rgba(233,108,79,0.22) 0%, rgba(1,50,95,0.08) 42%, rgba(255,255,255,1) 100%)",
+              ? "radial-gradient(120% 140% at 0% 0%, rgba(200, 150, 62,0.20) 0%, rgba(23, 61, 53,0.45) 42%, rgba(0,0,0,0.95) 100%)"
+              : "radial-gradient(120% 140% at 0% 0%, rgba(200, 150, 62,0.22) 0%, rgba(23, 61, 53,0.08) 42%, rgba(255,255,255,1) 100%)",
         })}
       >
         <Box
@@ -839,7 +840,7 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
         >
           <Box>
             <Typography variant="h5" component="h1" sx={{ fontWeight: 800, letterSpacing: "-0.02em" }}>
-              Painel Nicatto Beard
+              Painel {BRAND.name}
             </Typography>
             <Typography variant="body2" sx={{ mt: 0.2, mb: 0 }}>
               Olá, {user?.name}.
@@ -860,15 +861,15 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
                   variant="outlined"
                   sx={(theme) => ({
                     p: 1.2,
-                    borderColor: idx % 2 === 0 ? "rgba(1, 50, 95, 0.45)" : "rgba(233, 108, 79, 0.55)",
+                    borderColor: idx % 2 === 0 ? "rgba(23, 61, 53, 0.45)" : "rgba(200, 150, 62, 0.55)",
                     backgroundColor:
                       theme.palette.mode === "dark"
                         ? idx % 2 === 0
-                          ? "rgba(1, 50, 95, 0.30)"
-                          : "rgba(233, 108, 79, 0.22)"
+                          ? "rgba(23, 61, 53, 0.30)"
+                          : "rgba(200, 150, 62, 0.22)"
                         : idx % 2 === 0
-                        ? "rgba(1, 50, 95, 0.06)"
-                        : "rgba(233, 108, 79, 0.12)",
+                        ? "rgba(23, 61, 53, 0.06)"
+                        : "rgba(200, 150, 62, 0.12)",
                   })}
                 >
                   <Typography variant="caption" color="text.secondary">
@@ -1033,11 +1034,11 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
                 className="fade-in-page"
                 sx={{
                   p: 1.1,
-                  borderColor: "rgba(1, 50, 95, 0.36)",
+                  borderColor: "rgba(23, 61, 53, 0.36)",
                 }}
               >
                 <Typography variant="subtitle1" sx={{ fontWeight: 800, letterSpacing: "-0.01em" }}>
-                  Painel Nicatto Beard
+                  Painel {BRAND.name}
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 0.2, mb: 0.8 }}>
                   Olá, {user?.name}.
@@ -1061,15 +1062,15 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
                         minWidth: 0,
                         flexShrink: 0,
                         p: 0.8,
-                        borderColor: idx % 2 === 0 ? "rgba(1, 50, 95, 0.4)" : "rgba(233, 108, 79, 0.5)",
+                        borderColor: idx % 2 === 0 ? "rgba(23, 61, 53, 0.4)" : "rgba(200, 150, 62, 0.5)",
                         backgroundColor:
                           theme.palette.mode === "dark"
                             ? idx % 2 === 0
-                              ? "rgba(1, 50, 95, 0.22)"
-                              : "rgba(233, 108, 79, 0.14)"
+                              ? "rgba(23, 61, 53, 0.22)"
+                              : "rgba(200, 150, 62, 0.14)"
                             : idx % 2 === 0
-                            ? "rgba(1, 50, 95, 0.05)"
-                            : "rgba(233, 108, 79, 0.10)",
+                            ? "rgba(23, 61, 53, 0.05)"
+                            : "rgba(200, 150, 62, 0.10)",
                       })}
                     >
                       <Typography variant="caption" color="text.secondary">
@@ -1089,11 +1090,11 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
                 mt: 1,
                 p: 0.8,
                 borderRadius: 2,
-                borderColor: "rgba(233, 108, 79, 0.42)",
+                borderColor: "rgba(200, 150, 62, 0.42)",
                 background:
                   theme.palette.mode === "dark"
-                    ? "linear-gradient(180deg, rgba(1,50,95,0.42) 0%, rgba(0,0,0,1) 100%)"
-                    : "linear-gradient(180deg, rgba(1,50,95,0.06) 0%, rgba(255,255,255,1) 100%)",
+                    ? "linear-gradient(180deg, rgba(23, 61, 53,0.42) 0%, rgba(0,0,0,1) 100%)"
+                    : "linear-gradient(180deg, rgba(23, 61, 53,0.06) 0%, rgba(255,255,255,1) 100%)",
               })}
             >
               <Stack
@@ -1187,11 +1188,11 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
                     gridTemplateColumns: `${isMobile ? 44 : 54}px repeat(${visibleCalendarDays.length}, minmax(0, 1fr))`,
                     gap: { xs: 0.35, sm: 0.6 },
                     borderRadius: 2,
-                    borderColor: "rgba(233, 108, 79, 0.38)",
+                    borderColor: "rgba(200, 150, 62, 0.38)",
                     background:
                       theme.palette.mode === "dark"
-                        ? "linear-gradient(180deg, rgba(1,50,95,0.2), rgba(0,0,0,0.82))"
-                        : "linear-gradient(180deg, rgba(1,50,95,0.04), rgba(255,255,255,1))",
+                        ? "linear-gradient(180deg, rgba(23, 61, 53,0.2), rgba(0,0,0,0.82))"
+                        : "linear-gradient(180deg, rgba(23, 61, 53,0.04), rgba(255,255,255,1))",
                   })}
                 >
                   <Box />
@@ -1202,9 +1203,9 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
                         px: 0.8,
                         py: 0.65,
                         borderRadius: 1,
-                        backgroundColor: day.key === todayKey ? "rgba(233, 108, 79, 0.2)" : "rgba(1, 50, 95, 0.14)",
+                        backgroundColor: day.key === todayKey ? "rgba(200, 150, 62, 0.2)" : "rgba(23, 61, 53, 0.14)",
                         border: "1px solid",
-                        borderColor: day.key === todayKey ? "rgba(233, 108, 79, 0.65)" : "rgba(1, 50, 95, 0.35)",
+                        borderColor: day.key === todayKey ? "rgba(200, 150, 62, 0.65)" : "rgba(23, 61, 53, 0.35)",
                       }}
                     >
                       <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: { xs: "0.72rem", md: "0.8rem" }, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -1238,10 +1239,10 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
                         position: "relative",
                         height: SLOT_COUNT * SLOT_PX,
                         border: "1px solid",
-                        borderColor: day.key === todayKey ? "rgba(233, 108, 79, 0.58)" : "divider",
+                        borderColor: day.key === todayKey ? "rgba(200, 150, 62, 0.58)" : "divider",
                         borderRadius: 1.5,
                         backgroundImage: `repeating-linear-gradient(to bottom, transparent 0px, transparent ${SLOT_PX - 1}px, rgba(120, 130, 150, 0.16) ${SLOT_PX - 1}px, rgba(120, 130, 150, 0.16) ${SLOT_PX}px), linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.08))`,
-                        boxShadow: day.key === todayKey ? "0 0 0 1px rgba(233,108,79,0.22), 0 10px 18px rgba(0,0,0,0.18)" : "none",
+                        boxShadow: day.key === todayKey ? "0 0 0 1px rgba(200, 150, 62,0.22), 0 10px 18px rgba(0,0,0,0.18)" : "none",
                       }}
                     >
                       {nowIndicator && day.key === nowIndicator.todayKey && (
@@ -1289,7 +1290,7 @@ export default function Dashboard({ onOpenSchedulePage, clientNotice, onConsumeC
                         const blockHeight = Math.min(durationSlots, SLOT_COUNT - slotIndex) * SLOT_PX - 4;
                         const lane = dayLaneMap[reserva.id_reserva] || { laneIndex: 0, laneCount: 1 };
                         const laneWidth = 100 / lane.laneCount;
-                        const blockColor = reserva.barbeiro_cor || barberColorById[Number(reserva.id_barbeiro)] || "#01325f";
+                        const blockColor = reserva.barbeiro_cor || barberColorById[Number(reserva.id_barbeiro)] || "#173d35";
                         const textColor = getTextColorByHex(blockColor);
 
                         return (

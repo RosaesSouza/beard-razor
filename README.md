@@ -1,4 +1,4 @@
-# App PWA - Nicatto Beard
+# App PWA - Beard & Razor
 
 Monorepo com dois projetos:
 

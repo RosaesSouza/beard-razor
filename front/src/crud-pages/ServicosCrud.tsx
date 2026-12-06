@@ -325,7 +325,7 @@ export default function ServicosCrud() {
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
-            <TableRow sx={{ bgcolor: '#e96c4f', '& .MuiTableCell-head': { color: '#ffffff' } }}>
+            <TableRow sx={{ bgcolor: '#c8963e', '& .MuiTableCell-head': { color: '#ffffff' } }}>
               <TableCell>Nome</TableCell>
               {!isMobile && <TableCell align="right">Ações</TableCell>}
             </TableRow>

@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: dockerfile
-    container_name: nicatto-beard-backend
+    container_name: beard-razor-backend
     restart: unless-stopped
     environment:
       PORT: 3001
@@ -44,7 +44,7 @@ services:
 
   postgres:
     image: postgres:16-alpine
-    container_name: nicatto-beard-postgres
+    container_name: beard-razor-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-root}

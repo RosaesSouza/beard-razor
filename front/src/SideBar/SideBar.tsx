@@ -97,7 +97,7 @@ export default function SideBar({ currentView, onSelectView, onOpenAccount, curr
   const [userMenuAnchorEl, setUserMenuAnchorEl] = useState<null | HTMLElement>(null);
 
   // Flags e dados derivados do usuario autenticado para personalizar o menu.
-  const username = user?.name ?? user?.username ?? 'Usuário';
+  const username = user?.name ?? 'Usuário';
   const isBarberAdmin = user?.role === 'barbeiro' && user?.admin === true;
   const isBarberNonAdmin = user?.role === 'barbeiro' && user?.admin !== true;
   const isCliente = user?.role === 'cliente';
@@ -256,13 +256,13 @@ export default function SideBar({ currentView, onSelectView, onOpenAccount, curr
                         minHeight: 40,
                         ...navItemSx,
                         '&.Mui-selected': {
-                          backgroundColor: '#01325f',
+                          backgroundColor: '#173d35',
                           color: '#ffffff',
                           '& .MuiListItemIcon-root': {
                             color: '#ffffff',
                           },
                           '&:hover': {
-                            backgroundColor: '#012a4f',
+                            backgroundColor: '#10302a',
                           },
                         },
                       }}
@@ -331,13 +331,13 @@ export default function SideBar({ currentView, onSelectView, onOpenAccount, curr
                                 fontSize: '0.9rem',
                                 ...subItemSx,
                                 '&.Mui-selected': {
-                                  backgroundColor: '#e96c4f',
+                                  backgroundColor: '#c8963e',
                                   color: '#000000',
                                   '& .MuiListItemIcon-root': {
                                     color: '#000000',
                                   },
                                   '&:hover': {
-                                    backgroundColor: '#d95d40',
+                                    backgroundColor: '#b0802f',
                                   },
                                 },
                               }}
@@ -544,13 +544,13 @@ export default function SideBar({ currentView, onSelectView, onOpenAccount, curr
                         minHeight: 34,
                         ...navItemSx,
                         '&.Mui-selected': {
-                          backgroundColor: '#01325f',
+                          backgroundColor: '#173d35',
                           color: '#ffffff',
                           '& .MuiListItemIcon-root': {
                             color: '#ffffff',
                           },
                           '&:hover': {
-                            backgroundColor: '#012a4f',
+                            backgroundColor: '#10302a',
                           },
                         },
                       }}
@@ -615,13 +615,13 @@ export default function SideBar({ currentView, onSelectView, onOpenAccount, curr
                                 fontSize: '0.9rem',
                                 ...subItemSx,
                                 '&.Mui-selected': {
-                                  backgroundColor: '#e96c4f',
+                                  backgroundColor: '#c8963e',
                                   color: '#000000',
                                   '& .MuiListItemIcon-root': {
                                     color: '#000000',
                                   },
                                   '&:hover': {
-                                    backgroundColor: '#d95d40',
+                                    backgroundColor: '#b0802f',
                                   },
                                 },
                               }}

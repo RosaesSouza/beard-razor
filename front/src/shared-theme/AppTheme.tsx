@@ -22,11 +22,11 @@ function createAppTheme(mode: ColorMode) {
     palette: {
       mode,
       primary: {
-        main: "#01325f",
+        main: "#173d35",
         contrastText: "#ffffff",
       },
       secondary: {
-        main: "#e96c4f",
+        main: "#c8963e",
         contrastText: "#000000",
       },
       background:
@@ -91,7 +91,7 @@ function createAppTheme(mode: ColorMode) {
         styleOverrides: {
           paper: {
             borderRadius: 14,
-            border: "1px solid rgba(233, 108, 79, 0.45)",
+            border: "1px solid rgba(200, 150, 62, 0.45)",
           },
         },
       },
@@ -99,13 +99,13 @@ function createAppTheme(mode: ColorMode) {
         styleOverrides: {
           root: {
             "&:hover": {
-              backgroundColor: "rgba(233, 108, 79, 0.16)",
+              backgroundColor: "rgba(200, 150, 62, 0.16)",
             },
             "&.Mui-selected": {
-              backgroundColor: "rgba(1, 50, 95, 0.18)",
+              backgroundColor: "rgba(23, 61, 53, 0.18)",
             },
             "&.Mui-selected:hover": {
-              backgroundColor: "rgba(1, 50, 95, 0.26)",
+              backgroundColor: "rgba(23, 61, 53, 0.26)",
             },
           },
         },
@@ -117,35 +117,35 @@ function createAppTheme(mode: ColorMode) {
             textTransform: "none",
             ...(theme.palette.mode === "dark" && ownerState.variant === "outlined"
               ? {
-                  color: "#e96c4f",
-                  borderColor: "rgba(233, 108, 79, 0.8)",
+                  color: "#c8963e",
+                  borderColor: "rgba(200, 150, 62, 0.8)",
                   "&:hover": {
-                    borderColor: "#e96c4f",
-                    backgroundColor: "rgba(233, 108, 79, 0.14)",
+                    borderColor: "#c8963e",
+                    backgroundColor: "rgba(200, 150, 62, 0.14)",
                   },
                 }
               : {}),
             ...(theme.palette.mode === "dark" && ownerState.variant === "text"
               ? {
-                  color: "#e96c4f",
+                  color: "#c8963e",
                   "&:hover": {
-                    backgroundColor: "rgba(233, 108, 79, 0.14)",
+                    backgroundColor: "rgba(200, 150, 62, 0.14)",
                   },
                 }
               : {}),
           }),
           containedPrimary: {
-            backgroundColor: "#01325f",
+            backgroundColor: "#173d35",
             color: "#ffffff",
             "&:hover": {
-              backgroundColor: "#012a4f",
+              backgroundColor: "#10302a",
             },
           },
           containedSecondary: {
-            backgroundColor: "#e96c4f",
+            backgroundColor: "#c8963e",
             color: "#000000",
             "&:hover": {
-              backgroundColor: "#d95d40",
+              backgroundColor: "#b0802f",
             },
           },
         },
@@ -169,13 +169,13 @@ function createAppTheme(mode: ColorMode) {
           root: {
             borderRadius: 10,
             "&:hover": {
-              backgroundColor: "rgba(1, 50, 95, 0.12)",
+              backgroundColor: "rgba(23, 61, 53, 0.12)",
             },
             "&.Mui-selected": {
-              backgroundColor: "rgba(1, 50, 95, 0.2)",
+              backgroundColor: "rgba(23, 61, 53, 0.2)",
             },
             "&.Mui-selected:hover": {
-              backgroundColor: "rgba(1, 50, 95, 0.28)",
+              backgroundColor: "rgba(23, 61, 53, 0.28)",
             },
           },
         },
@@ -183,7 +183,7 @@ function createAppTheme(mode: ColorMode) {
       MuiTabs: {
         styleOverrides: {
           indicator: {
-            backgroundColor: "#e96c4f",
+            backgroundColor: "#c8963e",
             height: 3,
           },
         },
@@ -193,14 +193,14 @@ function createAppTheme(mode: ColorMode) {
           root: ({ theme }) => ({
             ...(theme.palette.mode === "dark"
               ? {
-                  color: "rgba(233, 108, 79, 0.72)",
+                  color: "rgba(200, 150, 62, 0.72)",
                   "&.Mui-selected": {
-                    color: "#e96c4f",
+                    color: "#c8963e",
                   },
                 }
               : {
                   "&.Mui-selected": {
-                    color: "#01325f",
+                    color: "#173d35",
                   },
                 }),
           }),
@@ -209,7 +209,7 @@ function createAppTheme(mode: ColorMode) {
       MuiTableCell: {
         styleOverrides: {
           head: {
-            backgroundColor: "#01325f",
+            backgroundColor: "#173d35",
             color: "#ffffff",
             fontWeight: 700,
           },

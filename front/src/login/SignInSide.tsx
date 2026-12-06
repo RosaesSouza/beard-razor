@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography';
 import ColorModeSelect from '../shared-theme/ColorModeSelect';
 import SignInCard from './components/SignInCard';
 import Content from './components/Content';
+import { BRAND } from '../shared-theme/brand';
 
 // Funcao responsavel por montar a tela de autenticacao com alternancia de tema, identidade visual e card de login/cadastro.
 export default function SignInSide(props: { disableCustomTheme?: boolean; onLoginSuccess?: () => void }) {
@@ -48,7 +49,7 @@ export default function SignInSide(props: { disableCustomTheme?: boolean; onLogi
             position: 'absolute',
             inset: 0,
             zIndex: -1,
-            background: 'linear-gradient(115deg, rgba(5, 19, 31, 0.9) 0%, rgba(5, 19, 31, 0.74) 45%, rgba(5, 19, 31, 0.45) 100%)',
+            background: 'linear-gradient(115deg, rgba(8, 14, 12, 0.9) 0%, rgba(8, 14, 12, 0.74) 45%, rgba(8, 14, 12, 0.45) 100%)',
           },
         }}
       >
@@ -76,7 +77,7 @@ export default function SignInSide(props: { disableCustomTheme?: boolean; onLogi
                   p: { xs: 2, md: 2.5 },
                   borderRadius: 2,
                   mb: 1.5,
-                  backgroundColor: 'rgba(12, 19, 31, 0.72)',
+                  backgroundColor: 'rgba(12, 20, 18, 0.72)',
                   border: '1px solid rgba(255, 255, 255, 0.22)',
                 }}
               >
@@ -89,7 +90,7 @@ export default function SignInSide(props: { disableCustomTheme?: boolean; onLogi
                     lineHeight: 1.35,
                   }}
                 >
-                  Bem vindo a Nicatto Beard, faca login para agendar seu horario.
+                  Bem-vindo à {BRAND.name}! Faça login para agendar seu horário.
                 </Typography>
               </Box>
 
@@ -105,12 +106,13 @@ export default function SignInSide(props: { disableCustomTheme?: boolean; onLogi
                   fontWeight: 700,
                   fontSize: { xs: '1.02rem', md: '1.12rem' },
                   letterSpacing: 0.25,
-                  color: '#fff',
-                  background: 'linear-gradient(135deg, #de7a4f 0%, #c4633d 100%)',
-                  boxShadow: '0 10px 22px rgba(196, 99, 61, 0.35)',
+                  // latão com texto escuro: branco sobre dourado não tem contraste suficiente
+                  color: '#14110a',
+                  background: 'linear-gradient(135deg, #d4a24a 0%, #b8862f 100%)',
+                  boxShadow: '0 10px 22px rgba(176, 128, 47, 0.35)',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #e28359 0%, #b85734 100%)',
-                    boxShadow: '0 12px 24px rgba(196, 99, 61, 0.45)',
+                    background: 'linear-gradient(135deg, #dcae58 0%, #a87a2a 100%)',
+                    boxShadow: '0 12px 24px rgba(176, 128, 47, 0.45)',
                   },
                 }}
               >
@@ -127,9 +129,9 @@ export default function SignInSide(props: { disableCustomTheme?: boolean; onLogi
                   textTransform: 'none',
                   fontWeight: 700,
                   color: '#fff',
-                  backgroundColor: '#3c5f89',
+                  backgroundColor: '#24574b',
                   '&:hover': {
-                    backgroundColor: '#355478',
+                    backgroundColor: '#1d4a40',
                   },
                 }}
               >
@@ -155,7 +157,7 @@ export default function SignInSide(props: { disableCustomTheme?: boolean; onLogi
                   type="button"
                   underline="hover"
                   onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-                  sx={{ color: '#ffd2b8', fontWeight: 700 }}
+                  sx={{ color: '#f3dca8', fontWeight: 700 }}
                 >
                   {mode === 'login' ? 'Cadastre-se' : 'Fazer login'}
                 </Link>
@@ -176,10 +178,7 @@ export default function SignInSide(props: { disableCustomTheme?: boolean; onLogi
         }}
       >
         <Typography variant="body2" sx={{ textAlign: 'center', fontWeight: 600 }}>
-          © Nicatto Beard {getCurrentYear()}
-        </Typography>
-        <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', mt: 0.5 }}>
-          Contatos: (11) 98888-7777 | contato@nicattobeard.com.br | @nicattobeard
+          © {BRAND.name} {getCurrentYear()}
         </Typography>
       </Box>
       </Stack>

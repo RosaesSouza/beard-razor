@@ -19,36 +19,23 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "robots.txt"],
+      includeAssets: ["favicon.svg", "apple-touch-icon.png"],
+      // o manifesto é gerado daqui (o plugin injeta o <link rel="manifest"> no index.html)
       manifest: {
-        name: "Nicatto Beard",
-        short_name: "Nicatto",
-        description: "Sistema de gerenciamento Nicatto Beard em formato PWA.",
+        name: "Beard & Razor",
+        short_name: "Beard & Razor",
+        description: "Agendamento e gestão da barbearia Beard & Razor.",
         lang: "pt-BR",
         dir: "ltr",
         orientation: "portrait-primary",
-        theme_color: "#01325f",
-        background_color: "#ffffff",
+        theme_color: "#173d35",
+        background_color: "#0e1513",
         display: "standalone",
         start_url: "/",
-
-        screenshots: [
-          {
-            src: "screenshots/desktop.png",
-            sizes: "1280x800",
-            type: "image/png",
-            form_factor: "wide"
-          },
-          {
-            src: "screenshots/mobile.png",
-            sizes: "390x844",
-            type: "image/png"
-          }
-        ],
-
         icons: [
           { src: "pwa-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          { src: "pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "pwa-maskable-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       }
     })

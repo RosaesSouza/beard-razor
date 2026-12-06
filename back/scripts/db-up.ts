@@ -41,7 +41,7 @@ let isHealthy = false;
 for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
   const health = spawnSync(
     "docker",
-    ["inspect", "--format={{.State.Health.Status}}", "nicatto-beard-postgres"],
+    ["inspect", "--format={{.State.Health.Status}}", "beard-razor-postgres"],
     { encoding: "utf8", shell: false }
   );
 

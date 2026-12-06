@@ -78,8 +78,8 @@ export default function CrudDashboard({ initialTab = 0, onTabChange }: { initial
           borderBottom: 1,
           borderColor: 'divider',
           background: theme.palette.mode === 'dark'
-            ? 'linear-gradient(90deg, rgba(1,50,95,0.7), rgba(233,108,79,0.24))'
-            : 'linear-gradient(90deg, rgba(1,50,95,0.08), rgba(233,108,79,0.2))',
+            ? 'linear-gradient(90deg, rgba(23, 61, 53,0.7), rgba(200, 150, 62,0.24))'
+            : 'linear-gradient(90deg, rgba(23, 61, 53,0.08), rgba(200, 150, 62,0.2))',
         }}
       >
         <Tabs
@@ -93,7 +93,7 @@ export default function CrudDashboard({ initialTab = 0, onTabChange }: { initial
             minHeight: { xs: 34, md: 44 },
             maxWidth: '100%',
             '& .MuiTabs-indicator': {
-              backgroundColor: '#e96c4f',
+              backgroundColor: '#c8963e',
             },
             '& .MuiTabs-scrollButtons': {
               width: { xs: 22, md: 28 },
@@ -117,7 +117,7 @@ export default function CrudDashboard({ initialTab = 0, onTabChange }: { initial
               sx={{
                 color: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.82)' : 'text.secondary',
                 '&.Mui-selected': {
-                  color: theme.palette.mode === 'dark' ? '#e96c4f' : '#01325f',
+                  color: theme.palette.mode === 'dark' ? '#c8963e' : '#173d35',
                 },
               }}
             />

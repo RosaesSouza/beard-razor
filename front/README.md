@@ -1,4 +1,4 @@
-# Frontend - Nicatto Beard
+# Frontend - Beard & Razor
 
 Aplicação web em React + Vite com autenticação por sessão e suporte a PWA.
 

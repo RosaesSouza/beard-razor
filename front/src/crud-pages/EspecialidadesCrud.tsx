@@ -245,7 +245,7 @@ export default function EspecialidadesCrud() {
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
-            <TableRow sx={{ bgcolor: '#01325f', '& .MuiTableCell-head': { color: '#ffffff' } }}>
+            <TableRow sx={{ bgcolor: '#173d35', '& .MuiTableCell-head': { color: '#ffffff' } }}>
               <TableCell>Nome</TableCell>
               {!isMobile && <TableCell align="right">Ações</TableCell>}
             </TableRow>

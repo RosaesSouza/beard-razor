@@ -1,4 +1,4 @@
-# Backend - Nicatto Beard
+# Backend - Beard & Razor
 
 API REST em Express + TypeScript com autenticação JWT e refresh token em cookie httpOnly.
 
