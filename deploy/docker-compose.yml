@@ -1,6 +1,11 @@
 # Produção atrás do Nginx Proxy Manager (rede docker "proxy"), como o Pin.g.
 # Usa um Postgres que já roda na VPS (o do Pin.g): banco e usuário próprios do beard, na rede DB_NETWORK.
 # Só o container beard-razor-web entra na rede "proxy"; a API não é exposta.
+
+# Nome fixo do projeto: sem ele o compose usaria o nome da pasta ("deploy"), o mesmo do Pin.g,
+# e um `up` aqui substituiria os containers api/caddy do Pin.g.
+name: beard-razor
+
 x-logging: &logging
   driver: json-file
   options:
