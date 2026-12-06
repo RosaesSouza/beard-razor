@@ -120,6 +120,11 @@ export const pool = {
     }
   },
 
+  // Funcao responsavel por executar um script SQL com varios comandos (sem parametros), como o init.sql.
+  async exec(script: string): Promise<void> {
+    await nativePool.query(script);
+  },
+
   async end() {
     await nativePool.end();
   },

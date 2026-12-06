@@ -1,4 +1,9 @@
+import { readFileSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 import { pool } from "./bd";
+
+const INIT_SQL = join(dirname(fileURLToPath(import.meta.url)), "..", "db", "init.sql");
 
 /**
  * Ajustes idempotentes para bancos criados por versões antigas do init.sql (que só roda em banco novo).
@@ -44,6 +49,9 @@ async function normalizeEmails() {
 }
 
 export async function migrate() {
+  // Cria o que faltar (o init.sql só usa IF NOT EXISTS). Assim a API funciona num banco vazio de um
+  // Postgres já existente, sem depender do script de inicialização do container.
+  await pool.exec(readFileSync(INIT_SQL, "utf8"));
   await restrictForeignKeys();
   await normalizeEmails();
 }

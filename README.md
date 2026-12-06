@@ -117,11 +117,22 @@ Obs.: esse comando ja executa setup e seed automaticamente.
 
 ## Produção (VPS com Nginx Proxy Manager)
 
-Roda atrás do Nginx Proxy Manager que já existe na VPS (rede docker `proxy`). O NPM cuida do HTTPS; o container `beard-razor-web` (Caddy) serve o front e repassa `/auth` e `/inserts` para a API no mesmo domínio. Banco e API ficam só na rede interna do compose.
+Roda atrás do Nginx Proxy Manager que já existe na VPS (rede docker `proxy`). O NPM cuida do HTTPS; o container `beard-razor-web` (Caddy) serve o front e repassa `/auth` e `/inserts` para a API no mesmo domínio. A API usa um Postgres que já roda na VPS (banco e usuário próprios, na rede `DB_NETWORK`) e cria as tabelas sozinha ao subir.
+
+Banco e usuário no Postgres existente (a senha é lida do `deploy/.env`, não aparece na tela):
 
 ```bash
 git clone https://github.com/RosaesSouza/beard-razor.git /opt/beard-razor && cd /opt/beard-razor
 cp deploy/.env.example deploy/.env && chmod 600 deploy/.env   # preencha (segredos: openssl rand -hex 32)
+
+PG=<container do postgres>   # docker ps --format '{{.Names}}' | grep postgres
+docker exec -i -e PW="$(grep '^DB_PASS=' deploy/.env | cut -d= -f2)" "$PG" psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+\getenv pw PW
+CREATE ROLE barbearia LOGIN PASSWORD :'pw';
+CREATE DATABASE barbearia OWNER barbearia;
+REVOKE CONNECT ON DATABASE barbearia FROM PUBLIC;
+SQL
+
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 ```
 

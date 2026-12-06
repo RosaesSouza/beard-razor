@@ -1,5 +1,6 @@
 # Produção atrás do Nginx Proxy Manager (rede docker "proxy"), como o Pin.g.
-# Só o container beard-razor-web entra na rede "proxy"; banco e API ficam na rede interna do compose.
+# Usa um Postgres que já roda na VPS (o do Pin.g): banco e usuário próprios do beard, na rede DB_NETWORK.
+# Só o container beard-razor-web entra na rede "proxy"; a API não é exposta.
 x-logging: &logging
   driver: json-file
   options:
@@ -7,25 +8,6 @@ x-logging: &logging
     max-file: "3"
 
 services:
-  postgres:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    logging: *logging
-    environment:
-      POSTGRES_USER: barbearia
-      POSTGRES_PASSWORD: ${DB_PASS:?defina DB_PASS no deploy/.env}
-      POSTGRES_DB: barbearia
-      TZ: ${APP_TIMEZONE:-America/Sao_Paulo}
-      PGTZ: ${APP_TIMEZONE:-America/Sao_Paulo}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ../back/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U barbearia -d barbearia"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   api:
     build:
       context: ../back
@@ -35,11 +17,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3001"
-      DB_HOST: postgres
+      DB_HOST: ${DB_HOST:-postgres}
       DB_PORT: "5432"
-      DB_USER: barbearia
+      DB_USER: ${DB_USER:-barbearia}
       DB_PASS: ${DB_PASS:?defina DB_PASS no deploy/.env}
-      DB_NAME: barbearia
+      DB_NAME: ${DB_NAME:-barbearia}
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no deploy/.env}
       JWT_EXPIRES_IN: 15m
       FRONTEND_URL: ${PUBLIC_URL:?defina PUBLIC_URL no deploy/.env}
@@ -47,9 +29,9 @@ services:
       TZ: ${APP_TIMEZONE:-America/Sao_Paulo}
       # Nginx Proxy Manager -> Caddy -> API
       TRUST_PROXY_HOPS: "2"
-    depends_on:
-      postgres:
-        condition: service_healthy
+    networks:
+      - default
+      - db
 
   # Sem portas publicadas: o Nginx Proxy Manager encaminha para beard-razor-web:80.
   caddy:
@@ -69,6 +51,7 @@ networks:
   proxy:
     external: true
     name: proxy
-
-volumes:
-  pgdata:
+  # rede onde está o Postgres existente (ex.: a rede padrão do compose do Pin.g)
+  db:
+    external: true
+    name: ${DB_NETWORK:?defina DB_NETWORK no deploy/.env (docker network ls)}
