@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS servicos (
   descricao TEXT,
   valor NUMERIC(10, 2) NOT NULL,
   tempo_medio INTEGER NOT NULL CHECK (tempo_medio >= 1 AND tempo_medio <= 4),
-  id_especialidade INTEGER NOT NULL REFERENCES especialidade(id_especialidade) ON DELETE CASCADE
+  id_especialidade INTEGER NOT NULL REFERENCES especialidade(id_especialidade) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS barbeiro_especialidade (
@@ -41,9 +41,9 @@ CREATE TABLE IF NOT EXISTS barbeiro_especialidade (
 
 CREATE TABLE IF NOT EXISTS reservas (
   id_reserva SERIAL PRIMARY KEY,
-  id_barbeiro INTEGER NOT NULL REFERENCES barbeiros(id_barbeiro) ON DELETE CASCADE,
-  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente) ON DELETE CASCADE,
-  id_servico INTEGER NOT NULL REFERENCES servicos(id_servico) ON DELETE CASCADE,
+  id_barbeiro INTEGER NOT NULL REFERENCES barbeiros(id_barbeiro) ON DELETE RESTRICT,
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente) ON DELETE RESTRICT,
+  id_servico INTEGER NOT NULL REFERENCES servicos(id_servico) ON DELETE RESTRICT,
   data DATE NOT NULL,
   horario_inicial TIME NOT NULL,
   cancelado BOOLEAN NOT NULL DEFAULT FALSE
@@ -64,3 +64,6 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at
   ON refresh_tokens (expires_at);
+
+CREATE UNIQUE INDEX IF NOT EXISTS clientes_email_lower_unique ON clientes (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS barbeiros_email_lower_unique ON barbeiros (LOWER(email));

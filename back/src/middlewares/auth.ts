@@ -1,11 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { config } from "dotenv";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-config({ path: join(__dirname, "../..", ".env") });
+import { JWT_SECRET } from "../config";
 
 export interface JWTPayload {
   sub: number | string;
@@ -37,7 +32,7 @@ export function authRequired(
   if (!token) return res.status(401).json({ message: "Token ausente." });
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET!) as JWTPayload;
+    const payload = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as JWTPayload;
     req.user = payload;
     next();
   } catch {

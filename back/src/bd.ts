@@ -75,11 +75,15 @@ function withAutoReturning(
   };
 }
 
-export const pool = {
-  async query(sql: string, params: any[] = []): Promise<[InsertResult | QueryResult]> {
+type Runner = { query: (sql: string, params?: any[]) => Promise<pg.QueryResult> };
+export type Query = (sql: string, params?: any[]) => Promise<[InsertResult | QueryResult]>;
+
+// Funcao responsavel por executar SQL no estilo '?' em um executor (pool ou cliente de transacao) e devolver o formato usado nas rotas.
+function queryWith(runner: Runner): Query {
+  return async (sql, params = []) => {
     const { sql: insertAwareSql, insertIdColumn } = withAutoReturning(sql);
     const translatedSql = toPgParams(insertAwareSql);
-    const result = await nativePool.query(translatedSql, params);
+    const result = await runner.query(translatedSql, params);
 
     if (/^\s*(select|with)\b/i.test(translatedSql)) {
       return [result.rows];
@@ -94,6 +98,26 @@ export const pool = {
         rows: result.rows,
       },
     ];
+  };
+}
+
+export const pool = {
+  query: queryWith(nativePool),
+
+  // Funcao responsavel por rodar varias consultas numa transacao (COMMIT no sucesso, ROLLBACK em qualquer erro).
+  async transaction<T>(fn: (query: Query) => Promise<T>): Promise<T> {
+    const client = await nativePool.connect();
+    try {
+      await client.query("BEGIN");
+      const value = await fn(queryWith(client));
+      await client.query("COMMIT");
+      return value;
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
   },
 
   async end() {

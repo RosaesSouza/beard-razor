@@ -37,6 +37,12 @@ export default function AccountPage() {
   const [telefone, setTelefone] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [senhaAtual, setSenhaAtual] = useState("");
+  const [emailOriginal, setEmailOriginal] = useState("");
+
+  // trocar email ou senha exige confirmar a senha atual
+  const emailMudou = email.trim().toLowerCase() !== emailOriginal.trim().toLowerCase();
+  const pedeSenhaAtual = emailMudou || senha.length > 0;
 
   useEffect(() => {
     let mounted = true;
@@ -66,6 +72,7 @@ export default function AccountPage() {
 
         setNome(String(data.user?.name || ""));
         setEmail(String(data.user?.email || ""));
+        setEmailOriginal(String(data.user?.email || ""));
         setTelefone(String(data.user?.telefone || ""));
       } catch (e) {
         if (!mounted) return;
@@ -87,8 +94,9 @@ export default function AccountPage() {
     if (senha && !isStrongPassword(senha)) return false;
     if (senha && senha.length < 6) return false;
     if (senha !== confirmarSenha) return false;
+    if (pedeSenhaAtual && !senhaAtual) return false;
     return true;
-  }, [nome, email, senha, confirmarSenha]);
+  }, [nome, email, senha, confirmarSenha, pedeSenhaAtual, senhaAtual]);
 
   // Funcao responsavel por validar o formulario e persistir as alteracoes de perfil no backend.
   const handleSave = async () => {
@@ -111,8 +119,11 @@ export default function AccountPage() {
         telefone: telefone.trim() || null,
       };
 
-      if (senha.trim()) {
-        payload.senha = senha.trim();
+      if (senha) {
+        payload.senha = senha;
+      }
+      if (pedeSenhaAtual) {
+        payload.senha_atual = senhaAtual;
       }
 
       const res = await fetch(`${API_BASE_URL}/auth/me`, {
@@ -138,6 +149,8 @@ export default function AccountPage() {
 
       setSenha("");
       setConfirmarSenha("");
+      setSenhaAtual("");
+      setEmailOriginal(String(data.user?.email ?? email));
       setSuccess(data.message || "Dados atualizados com sucesso.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível atualizar os dados.");
@@ -246,6 +259,18 @@ export default function AccountPage() {
               onChange={(e) => setConfirmarSenha(e.target.value)}
               fullWidth
             />
+            {pedeSenhaAtual && (
+              <TextField
+                label="Senha atual"
+                type="password"
+                autoComplete="current-password"
+                value={senhaAtual}
+                onChange={(e) => setSenhaAtual(e.target.value)}
+                fullWidth
+                required
+                helperText="Para trocar email ou senha, confirme sua senha atual."
+              />
+            )}
             <Button variant="contained" color="secondary" onClick={handleSave} disabled={!canSave || saving}>
               {saving ? "Salvando..." : "Salvar alterações"}
             </Button>

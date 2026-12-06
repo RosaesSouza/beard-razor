@@ -1,16 +1,17 @@
-import { Router, Request, Response, NextFunction } from "express";
+import { Router, Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { pool } from "../bd";
-import { authRequired, isBarberAdminUser, JWTPayload } from "../middlewares/auth";
+import { IS_PROD, JWT_EXPIRES_IN, JWT_SECRET } from "../config";
+import { authRequired } from "../middlewares/auth";
 import { sendServerError, isDuplicateError } from "../utils/httpErrors";
+import { emailInUse, emailSchema, senhaForteSchema, telefoneSchema, validate } from "../utils/validation";
 
 const router = Router();
 
-const IS_PROD = process.env.NODE_ENV === "production";
 const BCRYPT_SALT_ROUNDS = Number(process.env.BCRYPT_SALT_ROUNDS || 12);
 
 const loginLimiter = rateLimit({
@@ -39,20 +40,20 @@ const registerLimiter = rateLimit({
   skipSuccessfulRequests: true,
 });
 
+/** Troca de email/senha no perfil: errar a senha atual conta como tentativa de login. */
+const profileLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { message: "Muitas tentativas. Tente novamente em alguns minutos." },
+  skipSuccessfulRequests: true,
+});
+
 const loginSchema = z
   .object({
-    email: z
-      .string()
-      .trim()
-      .email({ message: "Email inválido." })
-      .max(100, { message: "Email muito longo." })
-      .optional(),
-    usuario: z
-      .string()
-      .trim()
-      .email({ message: "Email inválido." })
-      .max(100, { message: "Email muito longo." })
-      .optional(),
+    email: emailSchema.optional(),
+    usuario: emailSchema.optional(),
     tipo: z.enum(["cliente", "barbeiro"]).optional(),
     senha: z
       .string()
@@ -70,63 +71,28 @@ const registerClienteSchema = z.object({
     .trim()
     .min(2, { message: "Nome deve ter pelo menos 2 caracteres." })
     .max(100, { message: "Nome muito longo." }),
-  email: z
-    .string()
-    .trim()
-    .email({ message: "Email inválido." })
-    .max(100, { message: "Email muito longo." }),
-  telefone: z
-    .string()
-    .trim()
-    .regex(/^(\(\d{2}\)\s?\d{4,5}-\d{4}|\d{10,11})$/, {
-      message: "Telefone inválido. Use o formato (11) 99999-9999.",
-    })
-    .optional()
-    .nullable(),
-  senha: z
-    .string()
-    .min(6, { message: "Senha deve ter pelo menos 6 caracteres." })
-    .max(128, { message: "Senha muito longa." })
-    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{6,128}$/, {
-      message: "Senha deve ter no mínimo 6 caracteres com letra maiúscula, minúscula, número e símbolo.",
-    }),
+  email: emailSchema,
+  telefone: telefoneSchema.optional(),
+  senha: senhaForteSchema,
 });
 
 const profileUpdateSchema = z
   .object({
     nome: z
       .string()
+      .trim()
       .min(2, { message: "Nome deve ter pelo menos 2 caracteres." })
-      .max(100)
+      .max(100, { message: "Nome muito longo." })
       .optional(),
-    email: z
-      .string()
-      .email({ message: "Email inválido." })
-      .max(100)
-      .optional(),
-    telefone: z.string().max(20, { message: "Telefone muito longo." }).optional().nullable(),
-    senha: z
-      .string()
-      .min(6, { message: "Senha deve ter pelo menos 6 caracteres." })
-      .max(128)
-      .optional(),
+    email: emailSchema.optional(),
+    telefone: telefoneSchema.optional(),
+    senha: senhaForteSchema.optional(),
+    /** obrigatória para trocar email ou senha */
+    senha_atual: z.string().max(128).optional(),
   })
-  .refine((data) => Object.keys(data).length > 0, {
+  .refine((data) => Object.keys(data).some((k) => k !== "senha_atual"), {
     message: "Informe ao menos um campo para atualizar.",
   });
-
-// Funcao responsavel por validar o corpo da requisicao com Zod e interromper o fluxo com erro 422 quando os dados forem invalidos.
-function validate(schema: z.ZodSchema) {
-  return (req: Request, res: Response, next: NextFunction): Response | void => {
-    const result = schema.safeParse(req.body);
-    if (!result.success) {
-      const errors = result.error.issues.map((issue) => issue.message);
-      return res.status(422).json({ message: errors[0], errors });
-    }
-    req.body = result.data;
-    next();
-  };
-}
 
 const COOKIE_OPTS = {
   httpOnly: true,
@@ -138,14 +104,19 @@ const COOKIE_OPTS = {
 
 const REFRESH_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** Hash bcrypt de uma senha qualquer: compara contra ele quando o email não existe, para o tempo de resposta não revelar contas. */
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString("hex"), BCRYPT_SALT_ROUNDS);
+
 // Funcao responsavel por gerar o hash SHA-256 usado para armazenar e comparar refresh tokens sem persistir o token bruto no banco.
 function sha256(str: string): string {
   return crypto.createHash("sha256").update(str).digest("hex");
 }
 
+type Role = "cliente" | "barbeiro";
+
 interface UserPayload {
   id: number;
-  role: "cliente" | "barbeiro";
+  role: Role;
   name: string;
   email: string;
   admin?: boolean;
@@ -153,9 +124,6 @@ interface UserPayload {
 
 // Funcao responsavel por assinar e retornar um access token JWT com os dados de identidade e permissao do usuario.
 function issueAccessToken(user: UserPayload): string {
-  const secret = process.env.JWT_SECRET || "default-secret";
-  const expiresIn = process.env.JWT_EXPIRES_IN || "15m";
-  
   return jwt.sign(
     {
       sub: user.id,
@@ -164,15 +132,12 @@ function issueAccessToken(user: UserPayload): string {
       email: user.email,
       admin: !!user.admin,
     },
-    secret as string,
-    { expiresIn } as jwt.SignOptions
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN, algorithm: "HS256" } as jwt.SignOptions
   );
 }
 
-async function issueRefreshToken(
-  userId: number,
-  userType: "cliente" | "barbeiro"
-): Promise<string> {
+async function issueRefreshToken(userId: number, userType: Role): Promise<string> {
   const raw = crypto.randomBytes(40).toString("hex");
   const hash = sha256(raw);
   const expiresAt = new Date(Date.now() + REFRESH_MS);
@@ -183,6 +148,27 @@ async function issueRefreshToken(
   return raw;
 }
 
+const tableOf = (role: Role) =>
+  role === "cliente"
+    ? ({ table: "clientes", idColumn: "id_cliente" } as const)
+    : ({ table: "barbeiros", idColumn: "id_barbeiro" } as const);
+
+const profileSql = (role: Role) =>
+  role === "cliente"
+    ? `SELECT id_cliente AS id, nome AS name, email, telefone, senha AS password_hash, 'cliente' AS role, FALSE AS admin
+       FROM clientes WHERE id_cliente = ? LIMIT 1`
+    : `SELECT id_barbeiro AS id, nome AS name, email, telefone, senha AS password_hash, 'barbeiro' AS role, admin
+       FROM barbeiros WHERE id_barbeiro = ? LIMIT 1`;
+
+const publicUser = (u: any) => ({
+  id: u.id,
+  role: u.role,
+  name: u.name,
+  email: u.email,
+  telefone: u.telefone,
+  admin: !!u.admin,
+});
+
 // Rota responsavel por cadastrar cliente, validar email unico entre tabelas, emitir tokens e abrir sessao com cookie httpOnly.
 router.post(
   "/register-cliente",
@@ -192,15 +178,7 @@ router.post(
     try {
       const { nome, email, telefone = null, senha } = req.body;
 
-      const [duplicateRows] = await pool.query(
-        `SELECT 1 FROM clientes WHERE email = ?
-         UNION ALL
-         SELECT 1 FROM barbeiros WHERE email = ?
-         LIMIT 1`,
-        [email, email]
-      );
-
-      if ((duplicateRows as any[]).length) {
+      if (await emailInUse(email)) {
         return res.status(409).json({ message: "Email já cadastrado." });
       }
 
@@ -246,49 +224,31 @@ router.post(
   async (req: Request, res: Response) => {
     try {
       const { email, usuario, senha, tipo } = req.body;
-      const loginEmail = String(email || usuario).trim().toLowerCase();
+      const loginEmail: string = email || usuario;
 
-      let sql = `
+      const cliente = `
         SELECT id_cliente AS id, nome AS name, email, senha AS password_hash, 'cliente' AS role, FALSE AS admin
         FROM clientes
-        WHERE email = ?
-        UNION ALL
+        WHERE LOWER(email) = ?`;
+      const barbeiro = `
         SELECT id_barbeiro AS id, nome AS name, email, senha AS password_hash, 'barbeiro' AS role, admin
         FROM barbeiros
-        WHERE email = ?
-        LIMIT 1
-      `;
-      let params: any[] = [loginEmail, loginEmail];
+        WHERE LOWER(email) = ?`;
 
-      if (tipo === "cliente") {
-        sql = `
-          SELECT id_cliente AS id, nome AS name, email, senha AS password_hash, 'cliente' AS role, FALSE AS admin
-          FROM clientes
-          WHERE email = ?
-          LIMIT 1
-        `;
-        params = [loginEmail];
-      }
-
-      if (tipo === "barbeiro") {
-        sql = `
-          SELECT id_barbeiro AS id, nome AS name, email, senha AS password_hash, 'barbeiro' AS role, admin
-          FROM barbeiros
-          WHERE email = ?
-          LIMIT 1
-        `;
-        params = [loginEmail];
-      }
+      const [sql, params] =
+        tipo === "cliente"
+          ? [`${cliente} LIMIT 1`, [loginEmail]]
+          : tipo === "barbeiro"
+            ? [`${barbeiro} LIMIT 1`, [loginEmail]]
+            : [`${cliente} UNION ALL ${barbeiro} LIMIT 1`, [loginEmail, loginEmail]];
 
       const [rows] = await pool.query(sql, params);
-      const userRows = rows as any[];
-      if (!userRows.length)
-        return res.status(401).json({ message: "Credenciais inválidas." });
+      const user = (rows as any[])[0];
 
-      const user = userRows[0];
-      const ok = await bcrypt.compare(senha, user.password_hash);
-      if (!ok)
+      const ok = await bcrypt.compare(senha, user?.password_hash ?? DUMMY_HASH);
+      if (!user || !ok) {
         return res.status(401).json({ message: "Credenciais inválidas." });
+      }
 
       const accessToken = issueAccessToken(user);
       const refreshToken = await issueRefreshToken(user.id, user.role);
@@ -406,44 +366,24 @@ router.get("/me", authRequired, async (req: Request, res: Response) => {
         .json({ message: "Token inválido ou expirado." });
     }
 
-    const sql =
-      role === "cliente"
-        ? `SELECT id_cliente AS id, nome AS name, email, telefone, 'cliente' AS role, FALSE AS admin
-           FROM clientes
-           WHERE id_cliente = ?
-           LIMIT 1`
-        : `SELECT id_barbeiro AS id, nome AS name, email, telefone, 'barbeiro' AS role, admin
-           FROM barbeiros
-           WHERE id_barbeiro = ?
-           LIMIT 1`;
-
-    const [rows] = await pool.query(sql, [userId]);
-    const userRows = rows as any[];
-
-    if (!userRows.length) {
+    const [rows] = await pool.query(profileSql(role), [userId]);
+    const user = (rows as any[])[0];
+    if (!user) {
       return res.status(404).json({ message: "Usuário não encontrado." });
     }
 
-    const user = userRows[0];
-    return res.json({
-      user: {
-        id: user.id,
-        role: user.role,
-        name: user.name,
-        email: user.email,
-        telefone: user.telefone,
-        admin: !!user.admin,
-      },
-    });
+    return res.json({ user: publicUser(user) });
   } catch (e) {
     return sendServerError(res, e);
   }
 });
 
-// Rota responsavel por atualizar perfil do usuario autenticado, incluindo troca opcional de senha e reemissao do access token.
+// Rota responsavel por atualizar o perfil do usuario autenticado. Trocar email ou senha exige a senha atual;
+// trocar a senha desconecta os outros aparelhos (apaga os refresh tokens) e reabre a sessao deste.
 router.put(
   "/me",
   authRequired,
+  profileLimiter,
   validate(profileUpdateSchema),
   async (req: Request, res: Response) => {
     try {
@@ -456,79 +396,66 @@ router.put(
           .json({ message: "Token inválido ou expirado." });
       }
 
-      const updates: string[] = [];
-      const params: any[] = [];
-
-      if (req.body.nome !== undefined) {
-        updates.push("nome = ?");
-        params.push(req.body.nome);
-      }
-
-      if (req.body.email !== undefined) {
-        updates.push("email = ?");
-        params.push(req.body.email);
-      }
-
-      if (req.body.telefone !== undefined) {
-        updates.push("telefone = ?");
-        params.push(req.body.telefone || null);
-      }
-
-      if (req.body.senha !== undefined) {
-        const hash = await bcrypt.hash(req.body.senha, BCRYPT_SALT_ROUNDS);
-        updates.push("senha = ?");
-        params.push(hash);
-      }
-
-      if (!updates.length) {
-        return res
-          .status(422)
-          .json({ message: "Informe ao menos um campo para atualizar." });
-      }
-
-      const table = role === "cliente" ? "clientes" : "barbeiros";
-      const idColumn = role === "cliente" ? "id_cliente" : "id_barbeiro";
-
-      params.push(userId);
-
-      await pool.query(
-        `UPDATE ${table}
-         SET ${updates.join(", ")}
-         WHERE ${idColumn} = ?`,
-        params
-      );
-
-      const selectSql =
-        role === "cliente"
-          ? `SELECT id_cliente AS id, nome AS name, email, telefone, 'cliente' AS role, FALSE AS admin
-             FROM clientes
-             WHERE id_cliente = ?
-             LIMIT 1`
-          : `SELECT id_barbeiro AS id, nome AS name, email, telefone, 'barbeiro' AS role, admin
-             FROM barbeiros
-             WHERE id_barbeiro = ?
-             LIMIT 1`;
-
-      const [rows] = await pool.query(selectSql, [userId]);
-      const userRows = rows as any[];
-      if (!userRows.length) {
+      const [currentRows] = await pool.query(profileSql(role), [userId]);
+      const current = (currentRows as any[])[0];
+      if (!current) {
         return res.status(404).json({ message: "Usuário não encontrado." });
       }
 
-      const user = userRows[0];
-      const accessToken = issueAccessToken(user);
+      const { nome, email, telefone, senha, senha_atual } = req.body;
+      const changesEmail = email !== undefined && email !== String(current.email).toLowerCase();
+      const changesPassword = senha !== undefined;
+
+      if (changesEmail || changesPassword) {
+        const ok = !!senha_atual && (await bcrypt.compare(senha_atual, current.password_hash));
+        if (!ok) {
+          return res.status(403).json({ message: "Senha atual incorreta. Ela é necessária para trocar email ou senha." });
+        }
+      }
+
+      const { table, idColumn } = tableOf(role);
+      if (changesEmail && (await emailInUse(email, { table, id: userId }))) {
+        return res.status(409).json({ message: "Email já cadastrado." });
+      }
+
+      const updates: string[] = [];
+      const params: any[] = [];
+      if (nome !== undefined) {
+        updates.push("nome = ?");
+        params.push(nome);
+      }
+      if (email !== undefined) {
+        updates.push("email = ?");
+        params.push(email);
+      }
+      if (telefone !== undefined) {
+        updates.push("telefone = ?");
+        params.push(telefone);
+      }
+      if (changesPassword) {
+        updates.push("senha = ?");
+        params.push(await bcrypt.hash(senha, BCRYPT_SALT_ROUNDS));
+      }
+
+      if (updates.length) {
+        params.push(userId);
+        await pool.query(`UPDATE ${table} SET ${updates.join(", ")} WHERE ${idColumn} = ?`, params);
+      }
+
+      if (changesPassword) {
+        await pool.query("DELETE FROM refresh_tokens WHERE user_id = ? AND user_type = ?", [userId, role]);
+        res.cookie("refreshToken", await issueRefreshToken(userId, role), COOKIE_OPTS);
+      }
+
+      const [rows] = await pool.query(profileSql(role), [userId]);
+      const user = (rows as any[])[0];
 
       return res.json({
-        message: "Dados atualizados com sucesso.",
-        accessToken,
-        user: {
-          id: user.id,
-          role: user.role,
-          name: user.name,
-          email: user.email,
-          telefone: user.telefone,
-          admin: !!user.admin,
-        },
+        message: changesPassword
+          ? "Dados atualizados. Os outros aparelhos foram desconectados."
+          : "Dados atualizados com sucesso.",
+        accessToken: issueAccessToken(user),
+        user: publicUser(user),
       });
     } catch (e) {
       if (isDuplicateError(e)) {

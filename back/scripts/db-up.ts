@@ -1,4 +1,9 @@
 import { spawnSync } from "child_process";
+import { config as loadEnv } from "dotenv";
+import { fileURLToPath } from "url";
+
+// mesmas credenciais do .env que o compose usa para criar o banco
+loadEnv({ path: fileURLToPath(new URL("../.env", import.meta.url)) });
 
 // Funcao responsavel por executar um comando externo de forma sincronizada, reaproveitando configuracao padrao de processo.
 function run(
@@ -66,11 +71,12 @@ const seed = spawnSync("npm run seed", {
   shell: true,
   env: {
     ...process.env,
-    DB_HOST: process.env.DB_HOST ?? "localhost",
+    // o seed roda na máquina, não dentro da rede do compose
+    DB_HOST: "localhost",
     DB_PORT: process.env.DB_PORT ?? "5432",
-    DB_USER: process.env.DB_USER ?? "root",
-    DB_PASS: process.env.DB_PASS ?? "teste",
-    DB_NAME: process.env.DB_NAME ?? "teste",
+    DB_USER: process.env.DB_USER ?? "barbearia",
+    DB_PASS: process.env.DB_PASS ?? "",
+    DB_NAME: process.env.DB_NAME ?? "barbearia",
   },
 });
 

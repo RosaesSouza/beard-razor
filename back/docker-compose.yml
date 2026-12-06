@@ -1,3 +1,20 @@
+# Variáveis vêm do back/.env (gerado por `npm run setup`). Sem JWT_SECRET ou DB_PASS o compose não sobe.
+x-db-env: &db-env
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_USER: ${DB_USER:-barbearia}
+  DB_PASS: ${DB_PASS:?defina DB_PASS no back/.env (rode npm run setup)}
+  DB_NAME: ${DB_NAME:-barbearia}
+
+x-app-env: &app-env
+  <<: *db-env
+  NODE_ENV: ${NODE_ENV:-development}
+  JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no back/.env (rode npm run setup)}
+  JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+  APP_TIMEZONE: ${APP_TIMEZONE:-America/Sao_Paulo}
+  TZ: ${APP_TIMEZONE:-America/Sao_Paulo}
+
 services:
   backend-app:
     build:
@@ -6,16 +23,8 @@ services:
     container_name: beard-razor-backend
     restart: unless-stopped
     environment:
+      <<: *app-env
       PORT: 3001
-      DB_HOST: postgres
-      DB_PORT: ${DB_PORT:-5432}
-      DB_USER: ${DB_USER:-root}
-      DB_PASS: ${DB_PASS:-teste}
-      DB_NAME: ${DB_NAME:-teste}
-      NODE_ENV: ${NODE_ENV:-development}
-      JWT_SECRET: ${JWT_SECRET:-change-me}
-      JWT_EXPIRES_IN: 15m
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
     ports:
       - "3001:3001"
     depends_on:
@@ -26,16 +35,7 @@ services:
     build:
       context: .
       dockerfile: dockerfile
-    environment:
-      DB_HOST: postgres
-      DB_PORT: ${DB_PORT:-5432}
-      DB_USER: ${DB_USER:-root}
-      DB_PASS: ${DB_PASS:-teste}
-      DB_NAME: ${DB_NAME:-teste}
-      NODE_ENV: ${NODE_ENV:-development}
-      JWT_SECRET: ${JWT_SECRET:-change-me}
-      JWT_EXPIRES_IN: 15m
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+    environment: *app-env
     command: ["npm", "run", "seed"]
     depends_on:
       postgres:
@@ -47,16 +47,19 @@ services:
     container_name: beard-razor-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USER:-root}
-      POSTGRES_PASSWORD: ${DB_PASS:-teste}
-      POSTGRES_DB: ${DB_NAME:-teste}
+      POSTGRES_USER: ${DB_USER:-barbearia}
+      POSTGRES_PASSWORD: ${DB_PASS:?defina DB_PASS no back/.env (rode npm run setup)}
+      POSTGRES_DB: ${DB_NAME:-barbearia}
+      TZ: ${APP_TIMEZONE:-America/Sao_Paulo}
+      PGTZ: ${APP_TIMEZONE:-America/Sao_Paulo}
+    # só na própria máquina: o banco não fica aberto para a rede
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-root} -d ${DB_NAME:-teste}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10

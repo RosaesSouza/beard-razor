@@ -208,33 +208,16 @@ export default function BarbeirosCrud() {
     });
   };
 
-  // Funcao responsavel por criar os vinculos entre barbeiro e especialidades apos salvar os dados principais.
+  // Funcao responsavel por gravar o conjunto completo de especialidades do barbeiro (as desmarcadas saem).
   const createBarberLinks = async (idBarbeiro: number, especialidadesIds: number[]) => {
-    if (!especialidadesIds.length) {
-      return { ok: true, message: '' };
-    }
+    const result = await request(`/barbeiros/${idBarbeiro}/especialidades`, {
+      method: 'PUT',
+      body: JSON.stringify({ especialidades: especialidadesIds }),
+    });
 
-    const results = await Promise.all(
-      especialidadesIds.map((idEspecialidade) =>
-        request('/barbeiro-especialidades', {
-          method: 'POST',
-          body: JSON.stringify({
-            id_barbeiro: idBarbeiro,
-            id_especialidade: idEspecialidade,
-          }),
-        })
-      )
-    );
-
-    const failed = results.filter((result) => !result.ok && result.message !== 'Vinculo ja existe.');
-    if (failed.length) {
-      return {
-        ok: false,
-        message: failed[0].message || 'Falha ao vincular especialidades.',
-      };
-    }
-
-    return { ok: true, message: '' };
+    return result.ok
+      ? { ok: true, message: '' }
+      : { ok: false, message: result.message || 'Falha ao vincular especialidades.' };
   };
 
   // Funcao responsavel por validar o formulario e persistir criacao/edicao de barbeiro na API.
@@ -344,7 +327,7 @@ export default function BarbeirosCrud() {
 
     setLoading(false);
 
-    setSuccess(selectedBarbeiro ? 'Vínculos atualizados com sucesso!' : 'Barbeiro criado com sucesso!');
+    setSuccess(selectedBarbeiro ? 'Barbeiro atualizado com sucesso!' : 'Barbeiro criado com sucesso!');
     handleCloseDialog();
     loadBarbeiros();
   };

@@ -1,4 +1,5 @@
-import { copyFileSync, existsSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
+import { randomBytes } from "crypto";
 import { join } from "path";
 import { fileURLToPath } from "url";
 
@@ -17,6 +18,10 @@ if (existsSync(envPath)) {
   process.exit(0);
 }
 
-copyFileSync(envExamplePath, envPath);
-console.log(".env criado a partir de .env.example com sucesso.");
-console.log("Revise o JWT_SECRET antes de subir em ambientes compartilhados.");
+// Segredos gerados na hora: nada de chave ou senha de exemplo indo parar num servidor.
+const env = readFileSync(envExamplePath, "utf8")
+  .replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${randomBytes(32).toString("hex")}`)
+  .replace(/^DB_PASS=.*$/m, `DB_PASS=${randomBytes(24).toString("hex")}`);
+
+writeFileSync(envPath, env, { mode: 0o600 });
+console.log(".env criado a partir de .env.example, com JWT_SECRET e DB_PASS aleatorios.");

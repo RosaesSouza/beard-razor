@@ -1,6 +1,8 @@
+import "./config"; // primeiro: valida o .env e fixa o fuso antes de qualquer outro módulo
 import app from "./app";
 import { schedule } from "node-cron";
 import { pool } from "./bd";
+import { migrate } from "./migrate";
 
 schedule("0 0 * * *", async () => {
   try {
@@ -17,6 +19,13 @@ schedule("0 0 * * *", async () => {
 });
 
 const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-  console.log("API on port", PORT);
-});
+migrate()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log("API on port", PORT);
+    });
+  })
+  .catch((err) => {
+    console.error("[migrate] Falha ao ajustar o banco:", (err as Error).message);
+    process.exit(1);
+  });

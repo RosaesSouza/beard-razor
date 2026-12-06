@@ -245,15 +245,18 @@ async function getServicoIdByNome(nome: string): Promise<number | null> {
 }
 
 async function main(): Promise<void> {
+  // dados de demonstração com senhas conhecidas (estão no código): nunca em produção
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Seed bloqueado em producao: ele cria contas de demonstracao com senhas publicas.");
+  }
+
   for (const c of clientes) {
     const hash = await bcrypt.hash(c.senha, BCRYPT_SALT_ROUNDS);
     await pool.query(
+      // conta que já existe fica como está: o seed nunca volta a senha para a do código
       `INSERT INTO clientes (nome, telefone, email, senha)
        VALUES (?, ?, ?, ?)
-       ON CONFLICT (email) DO UPDATE SET
-         nome = EXCLUDED.nome,
-         telefone = EXCLUDED.telefone,
-         senha = EXCLUDED.senha`,
+       ON CONFLICT (email) DO NOTHING`,
       [c.nome, c.telefone, c.email, hash]
     );
     console.log(`Seed cliente: ${c.email}`);
@@ -264,14 +267,7 @@ async function main(): Promise<void> {
     await pool.query(
       `INSERT INTO barbeiros (nome, telefone, email, senha, nascimento, contratacao, admin, cor)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (email) DO UPDATE SET
-         nome = EXCLUDED.nome,
-         telefone = EXCLUDED.telefone,
-         senha = EXCLUDED.senha,
-         nascimento = EXCLUDED.nascimento,
-         contratacao = EXCLUDED.contratacao,
-         admin = EXCLUDED.admin,
-         cor = EXCLUDED.cor`,
+       ON CONFLICT (email) DO NOTHING`,
       [b.nome, b.telefone, b.email, hash, b.nascimento, b.contratacao, b.admin, b.cor]
     );
     console.log(`Seed barbeiro: ${b.email}`);
