@@ -1,0 +1,53 @@
+{
+	# Atrás do Nginx Proxy Manager (rede docker "proxy"): ele termina o HTTPS e encaminha em HTTP.
+	auto_https off
+	servers {
+		# Só confia no X-Forwarded-* vindo de proxies da rede interna (o NPM).
+		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For X-Real-IP
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	request_body {
+		max_size 1MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	# API no mesmo domínio: o cookie de sessão fica "first-party" (funciona no Safari/iPhone).
+	@api path /auth/* /inserts/* /health
+	handle @api {
+		header Cache-Control "no-store"
+		reverse_proxy api:3001 {
+			transport http {
+				keepalive 30s
+			}
+		}
+	}
+
+	handle {
+		root * /srv
+
+		# Service worker e manifesto sempre revalidados; arquivos com hash no nome ficam em cache longo.
+		@revalidate not path /assets/*
+		header @revalidate Cache-Control "no-cache"
+
+		@immutable path /assets/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+		try_files {path} /index.html
+		file_server
+	}
+}

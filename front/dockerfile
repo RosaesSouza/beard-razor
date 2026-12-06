@@ -12,6 +12,11 @@ RUN npm ci
 # Copia o resto do código fonte
 COPY . .
 
+# Endereço da API embutido no build. No Docker local a API fica em outra porta;
+# em produção (deploy/) o build usa vazio: mesmo domínio, com o proxy repassando /auth e /inserts.
+ARG VITE_API_BASE_URL=http://localhost:3001
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
 # Compila o projeto (Gera a pasta /dist)
 RUN npm run build
 

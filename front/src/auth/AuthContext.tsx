@@ -2,7 +2,7 @@ import * as React from 'react';
 
 const API_BASE_URL =
   (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL ||
-  'http://localhost:3001';
+  ''; // vazio = mesmo domínio (o proxy repassa /auth e /inserts para a API)
 
 const REFRESH_BEFORE_MS = 60 * 1000;
 const MIN_REFRESH_MS = 5 * 1000;

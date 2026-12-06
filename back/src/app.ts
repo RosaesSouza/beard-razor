@@ -8,7 +8,10 @@ const IS_PROD = process.env.NODE_ENV === "production";
 
 const app = express();
 
-app.set("trust proxy", 1);
+// Quantos proxies ficam na frente da API. Em produção são dois (Nginx Proxy Manager -> Caddy):
+// com o número certo, req.ip é o IP do cliente e o limite de tentativas de login vale por pessoa,
+// e não para todo mundo junto.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
 
 if (IS_PROD) {
   app.use((req, res, next) => {

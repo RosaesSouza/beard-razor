@@ -4,7 +4,7 @@ import { normalizeUiError } from '../utils/formUtils';
 
 const API_BASE_URL =
   (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL ||
-  'http://localhost:3001';
+  ''; // vazio = mesmo domínio (o proxy repassa /auth e /inserts para a API)
 
 // Funcao responsavel por centralizar chamadas autenticadas para a API de negocio e padronizar tratamento de resposta/erro.
 export function useApi() {

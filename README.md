@@ -115,6 +115,28 @@ Obs.: esse comando ja executa setup e seed automaticamente.
 - cd back && npm run docker:down
 - cd front && docker compose down
 
+## Produção (VPS com Nginx Proxy Manager)
+
+Roda atrás do Nginx Proxy Manager que já existe na VPS (rede docker `proxy`). O NPM cuida do HTTPS; o container `beard-razor-web` (Caddy) serve o front e repassa `/auth` e `/inserts` para a API no mesmo domínio. Banco e API ficam só na rede interna do compose.
+
+```bash
+git clone https://github.com/RosaesSouza/beard-razor.git /opt/beard-razor && cd /opt/beard-razor
+cp deploy/.env.example deploy/.env && chmod 600 deploy/.env   # preencha (segredos: openssl rand -hex 32)
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+```
+
+No Nginx Proxy Manager, crie um Proxy Host para o domínio: scheme `http`, forward hostname `beard-razor-web`, porta `80`, com SSL (Let's Encrypt) e "Force SSL".
+
+O seed não roda em produção. Crie o primeiro admin (a senha não fica no histórico do shell):
+
+```bash
+read -rs -p "Senha do admin: " S; echo
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -e ADMIN_NOME="Seu Nome" -e ADMIN_EMAIL="voce@exemplo.com" -e ADMIN_SENHA="$S" api npm run create-admin
+unset S
+```
+
+Atualizar: `git pull` e o mesmo `docker compose ... up -d --build`. A API ajusta o banco sozinha ao subir.
+
 ## Observações 
 
 - Tomei liberdade de criar uma categoria de serviços, com caracteristicas mais especificas como valor e tempo médio, que se liga a especialidades que por sua vez se liga aos barbeiros. Isso faz com que a lógica inicial seja mantida, o barbeiro só pode ser selcionado se for especialista na área daquele serviço, mas se aproxime mais do mundo real.

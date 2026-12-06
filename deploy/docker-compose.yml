@@ -1,0 +1,74 @@
+# Produção atrás do Nginx Proxy Manager (rede docker "proxy"), como o Pin.g.
+# Só o container beard-razor-web entra na rede "proxy"; banco e API ficam na rede interna do compose.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: barbearia
+      POSTGRES_PASSWORD: ${DB_PASS:?defina DB_PASS no deploy/.env}
+      POSTGRES_DB: barbearia
+      TZ: ${APP_TIMEZONE:-America/Sao_Paulo}
+      PGTZ: ${APP_TIMEZONE:-America/Sao_Paulo}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../back/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barbearia -d barbearia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../back
+      dockerfile: dockerfile
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: barbearia
+      DB_PASS: ${DB_PASS:?defina DB_PASS no deploy/.env}
+      DB_NAME: barbearia
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no deploy/.env}
+      JWT_EXPIRES_IN: 15m
+      FRONTEND_URL: ${PUBLIC_URL:?defina PUBLIC_URL no deploy/.env}
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Sao_Paulo}
+      TZ: ${APP_TIMEZONE:-America/Sao_Paulo}
+      # Nginx Proxy Manager -> Caddy -> API
+      TRUST_PROXY_HOPS: "2"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Sem portas publicadas: o Nginx Proxy Manager encaminha para beard-razor-web:80.
+  caddy:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    container_name: beard-razor-web
+    restart: unless-stopped
+    logging: *logging
+    networks:
+      - default
+      - proxy
+    depends_on:
+      - api
+
+networks:
+  proxy:
+    external: true
+    name: proxy
+
+volumes:
+  pgdata:

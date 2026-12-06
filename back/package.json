@@ -9,6 +9,7 @@
     "build": "tsc",
     "dev": "tsx watch src/server.ts",
     "seed": "tsx src/seed.ts",
+    "create-admin": "tsx scripts/create-admin.ts",
     "docker:seed": "docker compose run --rm --build seed",
     "docker:up": "npm run setup && docker compose up -d postgres && npm run docker:seed && docker compose up --build -d backend-app",
     "docker:down": "docker compose down",

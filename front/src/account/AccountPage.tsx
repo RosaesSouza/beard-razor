@@ -21,7 +21,7 @@ import { isStrongPassword } from "../utils/formUtils";
 
 const API_BASE_URL =
   (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL ||
-  "http://localhost:3001";
+  ""; // vazio = mesmo domínio (o proxy repassa /auth e /inserts para a API)
 
 // Funcao responsavel por exibir e atualizar os dados da conta logada, incluindo alteracao opcional de senha.
 export default function AccountPage() {
