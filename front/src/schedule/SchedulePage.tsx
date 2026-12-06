@@ -21,6 +21,10 @@ import {
 import { useAuth } from "../auth/AuthContext";
 import { useApi } from "../hooks/useApi";
 
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+// Funcao responsavel por mostrar valores no formato brasileiro (R$ 80,00).
+const formatBRL = (valor: number | string) => brl.format(Number(valor) || 0);
+
 type BarbeiroOption = {
   id_barbeiro: number;
   nome: string;
@@ -301,7 +305,7 @@ export default function SchedulePage({ onBackHome, onScheduleResult }: ScheduleP
               <MenuItem value={0}>Selecione um serviço</MenuItem>
               {servicos.map((servico) => (
                 <MenuItem key={servico.id_servico} value={servico.id_servico}>
-                  {servico.nome} - R$ {Number(servico.valor).toFixed(2)}
+                  {servico.nome} - {formatBRL(servico.valor)}
                 </MenuItem>
               ))}
             </Select>
@@ -380,7 +384,7 @@ export default function SchedulePage({ onBackHome, onScheduleResult }: ScheduleP
             <Divider />
             <Typography variant="body2"><strong>Serviço:</strong> {selectedServico?.nome}</Typography>
             <Typography variant="body2"><strong>Barbeiro:</strong> {selectedBarbeiro?.nome}</Typography>
-            <Typography variant="body2"><strong>Valor:</strong> R$ {Number(selectedServico?.valor || 0).toFixed(2)}</Typography>
+            <Typography variant="body2"><strong>Valor:</strong> {formatBRL(selectedServico?.valor || 0)}</Typography>
           </Stack>
         </DialogContent>
         <DialogActions>

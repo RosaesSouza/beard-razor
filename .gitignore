@@ -34,3 +34,6 @@ back/.env.*
 !.env.example
 !front/.env.example
 !back/.env.example
+
+# dados preenchidos no servidor para o script popular
+deploy/dados.json

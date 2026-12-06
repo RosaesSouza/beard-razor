@@ -146,6 +146,14 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -e ADMIN
 unset S
 ```
 
+Cadastrar especialidades, serviços e barbeiros de uma vez: copie `deploy/dados.exemplo.json`, edite e rode (pode repetir; atualiza pelo nome e não duplica). Barbeiros novos ganham uma senha aleatória, mostrada só no final:
+
+```bash
+cd /opt/beard-razor/deploy
+cp dados.exemplo.json dados.json && nano dados.json
+docker compose exec -T api npm run -s popular < dados.json
+```
+
 Atualizar: `git pull` e o mesmo `docker compose ... up -d --build`. A API ajusta o banco sozinha ao subir.
 
 ## Observações 

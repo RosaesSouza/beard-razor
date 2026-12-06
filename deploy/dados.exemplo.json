@@ -1,0 +1,21 @@
+{
+  "especialidades": [
+    { "nome": "Corte", "descricao": "Cortes masculinos clássicos e modernos." },
+    { "nome": "Barba", "descricao": "Modelagem, toalha quente e acabamento na navalha." },
+    { "nome": "Sobrancelha", "descricao": "Design e alinhamento." },
+    { "nome": "Coloração", "descricao": "Pigmentação, luzes e platinado." }
+  ],
+  "servicos": [
+    { "nome": "Corte Clássico", "descricao": "Tesoura e máquina, acabamento na navalha.", "valor": 45, "duracao_min": 30, "especialidade": "Corte" },
+    { "nome": "Corte Degradê", "descricao": "Degradê na máquina com transição suave.", "valor": 50, "duracao_min": 60, "especialidade": "Corte" },
+    { "nome": "Barba Completa", "descricao": "Toalha quente, navalha e balm.", "valor": 40, "duracao_min": 30, "especialidade": "Barba" },
+    { "nome": "Corte + Barba", "descricao": "O combo da casa.", "valor": 80, "duracao_min": 90, "especialidade": "Corte" },
+    { "nome": "Sobrancelha", "descricao": "Na navalha ou na pinça.", "valor": 20, "duracao_min": 30, "especialidade": "Sobrancelha" },
+    { "nome": "Luzes", "descricao": "Mechas com descoloração e tonalização.", "valor": 120, "duracao_min": 120, "especialidade": "Coloração" }
+  ],
+  "barbeiros": [
+    { "nome": "Rafael Duarte", "email": "rafael@beard.rosaes.com.br", "telefone": "(27) 99999-1001", "cor": "#1e88e5", "especialidades": ["Corte", "Barba"] },
+    { "nome": "Thiago Moreira", "email": "thiago@beard.rosaes.com.br", "telefone": "(27) 99999-1002", "cor": "#2e7d32", "especialidades": ["Corte", "Sobrancelha"] },
+    { "nome": "Camila Rocha", "email": "camila@beard.rosaes.com.br", "telefone": "(27) 99999-1003", "cor": "#c2185b", "especialidades": ["Coloração", "Corte"] }
+  ]
+}
